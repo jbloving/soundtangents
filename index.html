@@ -143,9 +143,10 @@
     display: flex;
     align-items: center;
   }
-  .contactLink { margin-left: auto; }
-  .manualLink { margin-left: 8px; }
-  .donateLink { margin-left: 8px; }
+  .topLinks { display:flex; gap:9px; align-items:center; margin-left:auto; }
+  .top.tight { column-gap:7px; }
+  #fxToggleBtn { margin-left:auto; }
+  .topLinks + #fxToggleBtn { margin-left:8px; }
   .contactLink:hover, .manualLink:hover, .donateLink:hover { opacity: 0.9; }
 
   .grid { margin-top:12px; margin-left:8px; display:flex; flex-direction:column; gap:14px; } /* G16: default 8px, override to -7px at laptop sizes */
@@ -1816,6 +1817,30 @@ Shift+click: record stems instead. Every track and every effect gets its own fil
       <button id="ioToggleBtn" title="Show / hide Cue Out and Mic In">I/O ▸</button>
     </div>
 
+    <div class="topLinks">
+    <!-- I06: Contact link - envelope icon -->
+    <a href="mailto:soundtangents@gmail.com" class="contactLink" title="Contact / Report Bug">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="M22 7l-10 7L2 7"/>
+      </svg>
+    </a>
+    <!-- I03: Manual link - subtle book icon -->
+    <a href="https://soundtangents.com/manual.pdf" target="_blank" download class="manualLink" title="Download Manual">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    </a>
+    <!-- I04: Donate link -->
+    <a href="https://www.paypal.com/donate/?hosted_button_id=STFFYU5PCY8FE" target="_blank" class="donateLink" title="Donate">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="1" x2="12" y2="23"/>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    </a>
+    </div>
+
     <!-- D02: Cue Output panel — routes sample preview to headphone output -->
     <div class="panel controls" id="cuePanelEl" style="gap:6px;">
       <span class="small" style="white-space:nowrap;">Cue Out:</span>
@@ -1871,31 +1896,10 @@ Shift+click: record stems instead. Every track and every effect gets its own fil
       <button class="chainBtn" id="chainBtn" title="Chain pages (toggle)"></button>
     </div>
 
-    <!-- I06: Contact link - envelope icon -->
-    <a href="mailto:soundtangents@gmail.com" class="contactLink" title="Contact / Report Bug">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="4" width="20" height="16" rx="2"/>
-        <path d="M22 7l-10 7L2 7"/>
-      </svg>
-    </a>
-    <!-- I03: Manual link - subtle book icon -->
-    <a href="https://soundtangents.com/manual.pdf" target="_blank" download class="manualLink" title="Download Manual">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-      </svg>
-    </a>
-    <!-- I04: Donate link -->
-    <a href="https://www.paypal.com/donate/?hosted_button_id=STFFYU5PCY8FE" target="_blank" class="donateLink" title="Donate">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="1" x2="12" y2="23"/>
-        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-      </svg>
-    </a>
     <!-- B01: FX rack collapse toggle -->
     <button id="fxToggleBtn" title="Show/hide FX rack"
       style="background:none;border:none;color:#7a8a9a;cursor:pointer;font-size:11px;
-             padding:2px 6px;border-radius:4px;transition:color 0.15s;margin-left:8px;
+             padding:2px 6px;border-radius:4px;transition:color 0.15s;
              font-family:inherit;">FX ▾</button>
   </div>
 
@@ -8962,6 +8966,28 @@ function initScenesUI(){
   }
   fitAppWidth();
   window.addEventListener('resize', fitAppWidth);
+
+  /* F04: the contact, manual and donate icons end the FIRST row. That row is full on a small laptop,
+     and grows when a Download link shows or I/O opens, so they take the last place in it that fits,
+     squeezing the gaps if need be. With no room at all they sit beside FX, never on a row of their own. */
+  (function(){
+    const top = document.querySelector('.top'), links = top && top.querySelector('.topLinks'), start = document.getElementById('startStop');
+    if (!links || !start) return;
+    const mid = (el) => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; };
+    const spots = ['scenesBar', 'micPanelEl', 'cuePanelEl'].map(id => document.getElementById(id));
+    const place = () => {
+      for (const tight of [false, true]) for (const next of spots){
+        top.classList.toggle('tight', tight);
+        if (links.nextElementSibling !== next) top.insertBefore(links, next);
+        if (Math.abs(mid(links) - mid(start)) < 12) return;
+      }
+      top.classList.remove('tight');
+      top.insertBefore(links, document.getElementById('fxToggleBtn'));
+    };
+    place();
+    window.addEventListener('resize', place);
+    if (window.ResizeObserver){ const ro = new ResizeObserver(place); top.querySelectorAll('.panel').forEach(p => ro.observe(p)); }
+  })();
 
   // B01: FX rack collapse toggle
   (function() {
